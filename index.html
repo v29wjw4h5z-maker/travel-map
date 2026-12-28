@@ -63,6 +63,57 @@ L.polyline([
 }).addTo(map);
 
   </script>
+  <!-- ===== 照片定位功能 ===== -->
+<style>
+  #photoBtn {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 1000;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 999px;
+    background: #2f7d6d;
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+</style>
+
+<button id="photoBtn">📷 上传照片定位</button>
+<input type="file" id="photoInput" accept="image/*" style="display:none">
+
+<script src="https://fastly.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
+<script>
+  const photoBtn = document.getElementById("photoBtn");
+  const photoInput = document.getElementById("photoInput");
+
+  photoBtn.onclick = () => photoInput.click();
+
+  photoInput.onchange = async () => {
+    const file = photoInput.files[0];
+    if (!file) return;
+    try {
+      const gps = await exifr.gps(file);
+      if (!gps || !gps.latitude) {
+        alert("这张照片里没有定位信息。请用相册原图（微信转发过的图会丢失定位）。");
+        return;
+      }
+      const name = prompt("识别到拍摄位置！给这个地点起个名字：", "新地点") || "新地点";
+      const imgUrl = URL.createObjectURL(file);
+      L.marker([gps.latitude, gps.longitude])
+        .addTo(map)
+        .bindPopup("<b>" + name + "</b><br><img src='" + imgUrl + "' style='width:180px;border-radius:8px;margin-top:6px'>")
+        .openPopup();
+      map.setView([gps.latitude, gps.longitude], 12);
+    } catch (e) {
+      alert("读取照片信息失败，换一张原图再试试。");
+    }
+    photoInput.value = "";
+  };
+</script>
+
 </body>
 </html>
 
