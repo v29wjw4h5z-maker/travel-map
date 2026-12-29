@@ -104,7 +104,7 @@ L.polyline([
       const imgUrl = URL.createObjectURL(file);
       L.marker([gps.latitude, gps.longitude])
         .addTo(map)
-        .bindPopup("<b>" + name + "</b><br><img src='" + imgUrl + "' style='width:180px;border-radius:8px;margin-top:6px'>")
+        .bindPopup("<b>" + name + "</b><br>坐标：" + gps.latitude.toFixed(5) + ", " + gps.longitude.toFixed(5) + "<br><img src='" + imgUrl + "' style='width:180px;border-radius:8px;margin-top:6px'>")
         .openPopup();
       map.setView([gps.latitude, gps.longitude], 12);
     } catch (e) {
