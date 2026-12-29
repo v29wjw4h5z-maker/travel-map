@@ -117,6 +117,87 @@
     photoInput.value = "";
   };
 </script>
+<!-- ===== 标题与城市侧栏 ===== -->
+<style>
+  #sidePanel {
+    position: fixed;
+    top: 12px;
+    left: 60px;
+    z-index: 1000;
+    width: 210px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+    padding: 14px;
+    font-size: 14px;
+  }
+  #sidePanel h2 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  #toggleBtn {
+    font-size: 12px;
+    color: #2f7d6d;
+    cursor: pointer;
+    font-weight: normal;
+  }
+  .panel-sub {
+    color: #888;
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+  .place-item {
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    line-height: 1.4;
+  }
+  .place-item:hover { background: #e4f1ee; }
+  .place-item b { display: block; }
+  .place-item span { color: #888; font-size: 12px; }
+  @media (max-width: 600px) {
+    #sidePanel { width: 160px; left: 52px; padding: 10px; }
+    #sidePanel h2 { font-size: 15px; }
+  }
+</style>
+
+<div id="sidePanel">
+  <h2>我的旅程地图 <span id="toggleBtn">收起</span></h2>
+  <div class="panel-sub" id="panelSub"></div>
+  <div id="placeList"></div>
+</div>
+
+<script>
+  const places = [
+    { name: "佛山", note: "目前常住地", lat: 23.0215, lng: 113.1214, zoom: 11 },
+    { name: "澳门", note: "旅行目的地", lat: 22.1987, lng: 113.5439, zoom: 12 },
+    { name: "香港", note: "旅行目的地", lat: 22.3193, lng: 114.1694, zoom: 11 },
+    { name: "深圳", note: "旅行目的地", lat: 22.5431, lng: 114.0579, zoom: 11 },
+    { name: "香港·友诚大厦", note: "照片拍摄地", lat: 22.32087, lng: 114.17001, zoom: 16 }
+  ];
+
+  const placeList = document.getElementById("placeList");
+  document.getElementById("panelSub").textContent = places.length + " 个地点 · 点击定位";
+
+  places.forEach(p => {
+    const item = document.createElement("div");
+    item.className = "place-item";
+    item.innerHTML = "<b>" + p.name + "</b><span>" + p.note + "</span>";
+    item.onclick = () => map.flyTo([p.lat, p.lng], p.zoom);
+    placeList.appendChild(item);
+  });
+
+  const toggleBtn = document.getElementById("toggleBtn");
+  toggleBtn.onclick = () => {
+    const hidden = placeList.style.display === "none";
+    placeList.style.display = hidden ? "" : "none";
+    document.getElementById("panelSub").style.display = hidden ? "" : "none";
+    toggleBtn.textContent = hidden ? "收起" : "展开";
+  };
+</script>
 
 </body>
 </html>
